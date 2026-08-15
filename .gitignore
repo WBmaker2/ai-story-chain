@@ -1,3 +1,5 @@
 .env
 /dist-pages/
 /.playwright-cli/
+__pycache__/
+*.pyc
