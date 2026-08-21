@@ -3,6 +3,7 @@ import base64
 import json
 import mimetypes
 import os
+import re
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,6 +15,16 @@ ROOT = Path(__file__).resolve().parent
 POLLINATIONS_BASE = "https://image.pollinations.ai/prompt"
 DEFAULT_MAX_REQUEST_BYTES = 8192
 DEFAULT_MAX_SENTENCE_CHARS = 500
+DEFAULT_IMAGE_TIMEOUT_SECONDS = 60
+DEFAULT_MAX_IMAGE_BYTES = 4 * 1024 * 1024
+BLOCKED_SENTENCE_PATTERNS = (
+    re.compile(r"(?:죽여|살해|폭탄|총으로|칼로\s*찔|자해)", re.IGNORECASE),
+    re.compile(r"(?:19금|성인물|음란)", re.IGNORECASE),
+    re.compile(r"(?:혐오|차별(?:하|해)|비하)", re.IGNORECASE),
+    re.compile(r"(?:\b01[016789][- .]?\d{3,4}[- .]?\d{4}\b|\b\d{6}[- .]?\d{7}\b)"),
+    re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE),
+    re.compile(r"https?://|www\.", re.IGNORECASE),
+)
 PUBLIC_FILES = {"index.html"}
 PUBLIC_ASSET_DIRS = {"assets", "static"}
 PUBLIC_ASSET_EXTENSIONS = {
@@ -55,6 +66,44 @@ def get_int_env(name: str, default: int) -> int:
         return default
 
 
+def get_float_env(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, str(default)))
+    except ValueError:
+        return default
+
+
+def validate_sentence(sentence: str) -> str | None:
+    """Return a learner-safe error message without echoing private input."""
+    for pattern in BLOCKED_SENTENCE_PATTERNS:
+        if pattern.search(sentence):
+            return "안전 검토가 필요한 표현이나 개인정보가 포함되어 있습니다. 문장을 바꿔 주세요."
+    return None
+
+
+def read_image_bytes(response, max_image_bytes: int) -> tuple[str, bytes]:
+    content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+    if not content_type.startswith("image/"):
+        raise RuntimeError("이미지 서비스가 이미지 응답을 보내지 않았습니다.")
+
+    content_length = response.headers.get("Content-Length")
+    if content_length:
+        try:
+            if int(content_length) > max_image_bytes:
+                raise RuntimeError("이미지 응답이 너무 큽니다.")
+        except ValueError as exc:
+            raise RuntimeError("이미지 응답 크기를 확인할 수 없습니다.") from exc
+
+    try:
+        image_bytes = response.read(max_image_bytes + 1)
+    except TypeError:
+        # 간단한 테스트용 응답 객체가 read() 인자를 생략할 수 있습니다.
+        image_bytes = response.read()
+    if len(image_bytes) > max_image_bytes:
+        raise RuntimeError("이미지 응답이 너무 큽니다.")
+    return content_type, image_bytes
+
+
 def is_public_static_target(target: str) -> bool:
     if target in PUBLIC_FILES:
         return True
@@ -63,8 +112,8 @@ def is_public_static_target(target: str) -> bool:
     parts = target_path.parts
     return (
         bool(parts)
-        and parts[0] in PUBLIC_ASSET_DIRS
         and target_path.suffix.lower() in PUBLIC_ASSET_EXTENSIONS
+        and (len(parts) == 1 or parts[0] in PUBLIC_ASSET_DIRS)
     )
 
 
@@ -106,6 +155,14 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
                 self.respond_json(
                     {"error": f"sentence is too long (max {max_sentence_chars} characters)"},
                     status=400,
+                )
+                return
+
+            safety_error = validate_sentence(sentence)
+            if safety_error:
+                self.respond_json(
+                    {"error": safety_error, "code": "content_review_required"},
+                    status=422,
                 )
                 return
 
@@ -172,6 +229,10 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
         ).strip()
         width = int(os.environ.get("POLLINATIONS_WIDTH", "512"))
         height = int(os.environ.get("POLLINATIONS_HEIGHT", "512"))
+        timeout_seconds = get_float_env(
+            "IMAGE_REQUEST_TIMEOUT_SECONDS", DEFAULT_IMAGE_TIMEOUT_SECONDS
+        )
+        max_image_bytes = get_int_env("MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES)
 
         full_prompt = urllib.parse.quote(build_image_prompt(prompt_prefix, sentence))
         image_url = (
@@ -186,9 +247,8 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
             headers={"User-Agent": "story-train/1.2"},
         )
         try:
-            with request.urlopen(req, timeout=60) as resp:
-                content_type = resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
-                image_bytes = resp.read()
+            with request.urlopen(req, timeout=timeout_seconds) as resp:
+                content_type, image_bytes = read_image_bytes(resp, max_image_bytes)
                 b64 = base64.b64encode(image_bytes).decode("ascii")
                 return f"data:{content_type};base64,{b64}"
         except error.HTTPError as exc:
@@ -213,6 +273,10 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
         )
 
         api_url = f"https://api-inference.huggingface.co/models/{hf_model}"
+        timeout_seconds = get_float_env(
+            "IMAGE_REQUEST_TIMEOUT_SECONDS", DEFAULT_IMAGE_TIMEOUT_SECONDS
+        )
+        max_image_bytes = get_int_env("MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES)
         headers = {
             "Authorization": f"Bearer {hf_token}",
             "Content-Type": "application/json"
@@ -225,10 +289,10 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
                 headers=headers,
                 method="POST"
             )
-            with request.urlopen(req, timeout=90) as resp:
-                image_bytes = resp.read()
+            with request.urlopen(req, timeout=timeout_seconds) as resp:
+                content_type, image_bytes = read_image_bytes(resp, max_image_bytes)
                 b64 = base64.b64encode(image_bytes).decode("ascii")
-                return f"data:image/jpeg;base64,{b64}"
+                return f"data:{content_type};base64,{b64}"
         except error.HTTPError as exc:
             raise RuntimeError(f"Hugging Face 오류 ({exc.code}): {exc.reason}") from exc
         except error.URLError as exc:
@@ -241,18 +305,18 @@ class StoryTrainHandler(BaseHTTPRequestHandler):
         """
         # 1. Pollinations.ai 시도 (무료, API Key 불필요)
         try:
-            print(f"[1/2] Pollinations.ai 시도: {sentence[:30]}...")
+            print("[1/2] Pollinations.ai 이미지 생성 시도")
             return self.generate_with_pollinations(sentence)
         except RuntimeError as e:
-            print(f"  ⚠️ Pollinations 실패: {e}")
+            print(f"  Pollinations 실패: {e}")
 
         # 2. Hugging Face 시도 (무료, Access Token 필요)
         if os.environ.get("HUGGINGFACE_TOKEN"):
             try:
-                print(f"[2/2] Hugging Face 시도...")
+                print("[2/2] Hugging Face fallback 시도")
                 return self.generate_with_huggingface(sentence)
             except RuntimeError as e:
-                print(f"  ⚠️ Hugging Face 실패: {e}")
+                print(f"  Hugging Face 실패: {e}")
 
         # 모두 실패하면 에러 전달
         raise RuntimeError("모든 이미지 생성 서비스가 실패했습니다. 나중에 다시 시도해주세요.")

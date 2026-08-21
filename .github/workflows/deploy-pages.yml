@@ -21,7 +21,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Prepare static artifact
-        run: mkdir dist-pages && cp index.html favicon.svg dist-pages/
+        run: mkdir dist-pages && cp index.html styles.css app.js storybook.js image-service.js image-flow.js export-storybook.js content-safety.js date-utils.js writing-support.js favicon.svg dist-pages/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

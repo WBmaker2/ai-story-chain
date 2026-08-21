@@ -3,590 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="초등 모둠 협업 글쓰기 활동을 위한 이야기 기차" />
   <link rel="icon" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
   <title>상상 톡톡, 이어지는 이야기 기차</title>
-  <style>
-    :root {
-      --sky: #f6fbff;
-      --mint: #d8f5ec;
-      --peach: #ffe6d7;
-      --butter: #fff6c7;
-      --lavender: #ece5ff;
-      --ink: #3c3a4a;
-      --card: #ffffff;
-      --line: #d8dff0;
-      --accent: #4a89dc;
-      --accent-2: #ff8eb3;
-      --ok: #2f9b69;
-      --shadow: 0 10px 24px rgba(68, 86, 125, 0.12);
-      --radius: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      color: var(--ink);
-      font-family: "Nunito", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background:
-        radial-gradient(circle at 8% 12%, #ffffff 0%, transparent 25%),
-        radial-gradient(circle at 88% 18%, #ffffff 0%, transparent 20%),
-        linear-gradient(180deg, var(--sky), #eef7ff 35%, #f7f2ff 100%);
-      min-height: 100vh;
-    }
-
-    .wrap {
-      width: min(1100px, 94vw);
-      margin: 0 auto;
-      padding: 20px 0 48px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: clamp(1.2rem, 2.3vw, 2rem);
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-
-    .title .version {
-      font-size: 0.42em;
-      font-weight: 800;
-      margin-left: 8px;
-      opacity: 0.68;
-      vertical-align: middle;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 0.95rem;
-      opacity: 0.8;
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-      box-shadow: var(--shadow);
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn.add {
-      background: linear-gradient(135deg, var(--accent), #68b0ff);
-      color: #fff;
-      min-width: 160px;
-    }
-
-    .btn.secondary {
-      background: linear-gradient(135deg, #ffffff, #f6f8ff);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
-
-    .panel {
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(8px);
-    }
-
-    .train-panel {
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .panel-title {
-      margin: 0 0 10px;
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .train-track {
-      display: flex;
-      overflow-x: auto;
-      gap: 14px;
-      padding: 8px 4px 18px;
-      scrollbar-width: thin;
-    }
-
-    .car {
-      min-width: 180px;
-      background: var(--card);
-      border: 2px solid #c7d5ff;
-      border-radius: 14px 14px 10px 10px;
-      padding: 12px;
-      position: relative;
-      box-shadow: 0 8px 18px rgba(86, 115, 186, 0.15);
-    }
-
-    .car::before,
-    .car::after {
-      content: "";
-      position: absolute;
-      bottom: -12px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #7a93d6;
-      border: 2px solid #eef2ff;
-    }
-
-    .car::before { left: 16px; }
-    .car::after { right: 16px; }
-
-    .car-number {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 800;
-      background: var(--butter);
-      border: 1px dashed #e0c975;
-      border-radius: 999px;
-      padding: 3px 8px;
-      margin-bottom: 6px;
-    }
-
-    .car-text {
-      margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      word-break: keep-all;
-    }
-
-    .empty {
-      padding: 18px;
-      border: 2px dashed #cfd9f8;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #fff, #f7f9ff);
-      font-weight: 700;
-      opacity: 0.8;
-    }
-
-    .center-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .compose-panel,
-    .visual-panel,
-    .timeline-panel {
-      padding: 16px;
-    }
-
-    .lead {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
-      font-weight: 900;
-    }
-
-    .hint {
-      margin: 0 0 12px;
-      font-size: 0.92rem;
-      opacity: 0.78;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      border-radius: 12px;
-      border: 2px solid #d8e1ff;
-      background: #fff;
-      padding: 12px;
-      font: inherit;
-      color: inherit;
-      outline: none;
-    }
-
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(74, 137, 220, 0.16);
-    }
-
-    .compose-actions {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .status {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #47639a;
-      background: #edf4ff;
-      border: 1px solid #cdddfa;
-      border-radius: 999px;
-      padding: 6px 10px;
-    }
-
-    .visual-holder {
-      margin-top: 10px;
-      border-radius: 14px;
-      border: 2px dashed #d2dcff;
-      background: linear-gradient(150deg, var(--mint), var(--peach));
-      min-height: 220px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .visual-holder img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      display: none;
-    }
-
-    .visual-msg {
-      font-size: 0.95rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid #d4defd;
-    }
-
-    .timeline-list {
-      margin: 10px 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 10px;
-    }
-
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 78px 1fr;
-      gap: 10px;
-      align-items: start;
-      background: #fff;
-      border: 1px solid #dce3fa;
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .stamp {
-      font-size: 0.76rem;
-      text-align: center;
-      font-weight: 800;
-      background: var(--lavender);
-      border: 1px solid #cdbff8;
-      border-radius: 8px;
-      padding: 6px;
-    }
-
-    @media (max-width: 960px) {
-      .center-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .visual-holder {
-        min-height: 180px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .wrap {
-        width: min(100vw, 100%);
-        padding: 10px 10px 24px;
-      }
-
-      .topbar {
-        flex-wrap: wrap;
-      }
-
-      .btn.add {
-        width: 100%;
-      }
-
-      .timeline-item {
-        grid-template-columns: 64px 1fr;
-      }
-    }
-  </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
+  <main class="app-shell">
+    <header class="app-header">
       <div>
-        <h1 class="title">상상 톡톡, 이어지는 이야기 기차 <span class="version">v1.2</span></h1>
-        <p class="subtitle">친구들과 한 문장씩 이어 쓰며 상상의 기차를 달려요. (교사용 서버 키 숨김 모드)</p>
+        <p class="eyebrow">협업 글쓰기 활동</p>
+        <h1 class="brand-title">상상 톡톡, 이어지는 이야기 기차</h1>
+        <p class="brand-copy">친구의 문장을 읽고 한 문장씩 이어 쓰며, 함께 하나의 이야기책을 완성합니다.</p>
+      </div>
+      <div class="header-actions">
+        <span class="release-label">v2.1 · 이어쓰기 발판</span>
+        <button id="openHistoryButton" class="text-button" type="button">업데이트 내역</button>
       </div>
     </header>
 
-    <section class="panel train-panel" aria-label="기차 칸 문장 목록">
-      <h2 class="panel-title">현재까지 완성된 기차 칸</h2>
-      <div id="trainTrack" class="train-track">
-        <div class="empty">아직 기차 칸이 없어요. 첫 문장을 입력해 볼까요?</div>
+    <section class="orientation-band" aria-labelledby="orientationTitle">
+      <div>
+        <p class="section-kicker">오늘의 목표</p>
+        <h2 id="orientationTitle">친구의 문장과 자연스럽게 이어지는 이야기 만들기</h2>
+        <p>인물·배경·문제 상황을 떠올리고, 앞 문장과 잘 맞도록 다음 장면을 써 보세요.</p>
+      </div>
+      <div class="activity-meta" aria-label="활동 정보">
+        <div class="meta-cell"><span>예상 시간</span><strong>15~20분</strong></div>
+        <div class="meta-cell"><span>권장 학년</span><strong>초등 3~6학년</strong></div>
+      </div>
+      <div class="progress-area" aria-label="활동 진행 상태">
+        <div class="progress-line" aria-hidden="true"><span id="progressBar"></span></div>
+        <div class="progress-copy">
+          <span id="stepText">1단계 · 문장 만들기</span>
+          <span id="nextActionText">다음: 모둠 별칭을 확인하고 첫 문장을 써 보세요.</span>
+        </div>
       </div>
     </section>
 
-    <section class="center-grid" aria-label="글쓰기 및 시각화">
-      <article class="panel compose-panel">
-        <p class="lead">다음 이야기를 이어가세요</p>
-        <p class="hint">문장을 짧고 재미있게 쓰면 친구들이 이어서 쓰기 쉬워요.</p>
-        <textarea id="sentenceInput" placeholder="예: 기차가 무지개 터널을 지나자 하늘에서 별사탕이 내렸어요."></textarea>
+    <section class="workspace-section" aria-labelledby="setupTitle">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">활동 설정</p>
+          <h2 id="setupTitle">모둠으로 시작하기</h2>
+        </div>
+        <span class="privacy-note">이름 대신 모둠 별칭을 사용해요</span>
+      </div>
+      <div class="setup-grid">
+        <label class="field-label" for="groupAlias">모둠 별칭
+          <input id="groupAlias" class="text-input" type="text" maxlength="20" value="별빛 모둠" autocomplete="off" />
+        </label>
+        <div class="mode-label">활동 모드
+          <div class="mode-switch" role="group" aria-label="활동 모드 선택">
+            <button class="mode-button" data-mode="student" type="button" aria-pressed="true">학생 모드</button>
+            <button class="mode-button" data-mode="teacher" type="button" aria-pressed="false">교사 모드</button>
+          </div>
+        </div>
+        <p id="modeNote" class="mode-note">학생 모드에서는 문장을 이어 쓰고 그림 상태를 확인합니다.</p>
+      </div>
+    </section>
+
+    <section class="story-section" aria-labelledby="trainTitle">
+      <div class="section-heading story-heading">
+        <div>
+          <p class="section-kicker">공동 작업 공간</p>
+          <h2 id="trainTitle">이야기 기차</h2>
+        </div>
+        <span id="storyCount" class="story-count">아직 0칸</span>
+      </div>
+      <div id="trainTrack" class="story-grid" aria-live="polite"></div>
+    </section>
+
+    <div id="studentWorkspace" class="workspace-grid">
+      <section class="panel compose-panel" aria-labelledby="composeTitle">
+        <div>
+          <p class="section-kicker">다음 차례</p>
+          <h2 id="composeTitle" class="panel-title">앞 문장을 읽고 이어 써 보세요</h2>
+          <p class="panel-copy">한 문장, 200자 안에서 인물·행동·변화를 담아 보세요.</p>
+        </div>
+        <section class="writing-support" aria-labelledby="supportTitle">
+          <div class="writing-support__header">
+            <div>
+              <h3 id="supportTitle">쓰기 발판</h3>
+              <p>필요한 단서를 고르면 입력창에 시작 조각이 들어갑니다.</p>
+            </div>
+          </div>
+          <div id="supportChoices" class="support-groups"></div>
+          <p id="supportStatus" class="support-status" role="status" aria-live="polite">단서를 골라 문장의 시작을 만들어 보세요.</p>
+        </section>
+        <label class="field-label" for="sentenceInput">이야기 문장
+          <textarea id="sentenceInput" class="sentence-input" maxlength="200" autocomplete="off" spellcheck="true" aria-describedby="inputHelp charCount checklistStatus" placeholder="예: 기차가 무지개 터널을 지나자 하늘에서 별사탕이 내렸어요."></textarea>
+        </label>
+        <div class="input-meta">
+          <span>친구가 이어 쓰기 쉬운 문장인지 확인해요.</span>
+          <span id="charCount">0/200</span>
+        </div>
+        <p id="inputHelp" class="input-help">폭력적 표현, 개인정보, 실존 인물의 이름은 넣지 않아요.</p>
+        <fieldset class="continuity-fieldset">
+          <legend>이어쓰기 점검</legend>
+          <p>세 가지를 확인한 뒤 기차 칸을 추가해요.</p>
+          <div id="continuityChecks" class="continuity-list"></div>
+          <p id="checklistStatus" class="checklist-status" role="status" aria-live="polite">0/3개 확인 · 모두 체크하면 문장을 추가할 수 있어요.</p>
+        </fieldset>
+        <label class="check-line" for="useAiImages">
+          <input id="useAiImages" type="checkbox" />
+          <span>AI 장면 그림 사용 <small>(선택 기능 · LLM 없이도 활동할 수 있어요)</small></span>
+        </label>
         <div class="compose-actions">
-          <button id="addCarBtn" class="btn add" type="button">기차 칸 추가하기</button>
-          <span id="statusText" class="status">준비 완료</span>
+          <button id="addCarBtn" class="primary-button gi-pulse" type="button">기차 칸 추가하기</button>
+          <span id="statusText" class="status-text" role="status" aria-live="polite">준비됨</span>
         </div>
-      </article>
+      </section>
 
-      <article class="panel visual-panel">
-        <h2 class="panel-title">장면 시각화</h2>
-        <p class="hint">새 문장이 추가되면 AI가 장면 그림을 만들어요.</p>
-        <div class="visual-holder" id="visualHolder">
-          <span id="visualMessage" class="visual-msg">AI가 그림을 그리는 중입니다...</span>
-          <img id="sceneImage" alt="이야기 장면 예시 이미지" />
+      <aside class="panel visual-panel" aria-labelledby="visualTitle">
+        <div>
+          <p class="section-kicker">장면 확인</p>
+          <h2 id="visualTitle" class="panel-title">이번 문장의 장면</h2>
+          <p class="panel-copy">그림은 이야기를 돌아보는 단서입니다. 글쓰기는 그림 없이도 이어집니다.</p>
         </div>
-      </article>
+        <div id="visualHolder" class="scene-stage" aria-live="polite"></div>
+        <p id="visualCaption" class="scene-caption">첫 문장을 추가하면 이곳에서 상태를 확인합니다.</p>
+      </aside>
+    </div>
+
+    <section id="teacherPanel" class="workspace-section teacher-panel" aria-labelledby="teacherTitle" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">교사 검토</p>
+          <h2 id="teacherTitle">확인이 필요한 문장</h2>
+        </div>
+        <span class="privacy-note">현재 기기 안에서만 확인합니다</span>
+      </div>
+      <p class="panel-copy">개인정보나 안전 검토가 필요한 문장은 모둠과 함께 문장을 바꾼 뒤 확인 완료로 표시합니다.</p>
+      <ul id="reviewList" class="review-list"></ul>
     </section>
 
-    <section class="panel timeline-panel" aria-label="이야기 타임라인">
-      <h2 class="panel-title">전체 이야기 타임라인</h2>
-      <ul id="timelineList" class="timeline-list"></ul>
+    <section class="story-section" aria-labelledby="timelineTitle">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">돌아보기</p>
+          <h2 id="timelineTitle">전체 이야기와 성찰</h2>
+        </div>
+      </div>
+      <div class="timeline-layout">
+        <ol id="timelineList" class="timeline-list" aria-live="polite"></ol>
+        <aside class="reflection-panel" aria-labelledby="reflectionTitle">
+          <h3 id="reflectionTitle">우리 이야기의 변화</h3>
+          <p>이야기가 어떻게 달라졌는지, 가장 재미있었던 변화와 그 이유를 한 문장으로 남겨 보세요.</p>
+          <label class="visually-hidden" for="reflectionInput">이야기 성찰</label>
+          <textarea id="reflectionInput" class="reflection-input" maxlength="300" placeholder="예: 처음에는 조용했지만 친구의 문장 덕분에 모험으로 바뀌었어요."></textarea>
+          <div class="input-meta"><span></span><span id="reflectionCount">0/300</span></div>
+          <div class="export-actions">
+            <button id="downloadBookBtn" class="primary-button gi-pulse" type="button" disabled>이야기책 저장하기</button>
+            <span id="exportStatus" class="status-text" role="status" aria-live="polite"></span>
+          </div>
+        </aside>
+      </div>
+      <div id="bookPreview" class="book-preview" hidden>
+        <h3 class="panel-title">최종 이야기책 미리보기</h3>
+        <ol id="bookPreviewList" class="book-preview-list"></ol>
+      </div>
     </section>
-  </div>
+  </main>
 
-  <script>
-    function createPlaceholderImage(label, bgA = "#d8f5ec", bgB = "#ffe6d7") {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
-          <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${bgA}" />
-              <stop offset="100%" stop-color="${bgB}" />
-            </linearGradient>
-          </defs>
-          <rect width="1200" height="700" fill="url(#g)" />
-          <circle cx="160" cy="140" r="70" fill="#fff8cc" />
-          <rect x="120" y="470" width="980" height="140" rx="20" fill="#ffffffaa" stroke="#c7d5ff" stroke-width="4" />
-          <text x="600" y="300" text-anchor="middle" font-size="56" font-family="Nunito, Arial" fill="#3c3a4a">AI 장면 예시</text>
-          <text x="600" y="545" text-anchor="middle" font-size="38" font-family="Nunito, Arial" fill="#3c3a4a">${label}</text>
-        </svg>
-      `;
-      return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
-    }
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="historyTitle">업데이트 내역</h2>
+        <button id="closeHistoryButton" class="dialog-close" type="button">닫기</button>
+      </div>
+      <ul class="history-list">
+        <li><strong>2026-08-21 · v2.1</strong><span>LLM 없이도 활동할 수 있도록 고정 쓰기 발판과 이어쓰기 점검표를 추가했습니다.</span></li>
+        <li><strong>2026-08-15 · v1.2</strong><span>서버에서 이미지를 받아 브라우저에 안전하게 전달하고 기본 그림을 준비했습니다.</span></li>
+        <li><strong>2026-08-15 · v1.0</strong><span>모둠이 한 문장씩 이어 쓰는 이야기 기차 활동을 시작했습니다.</span></li>
+      </ul>
+    </div>
+  </dialog>
 
-    const state = {
-      story: [],
-      isGenerating: false,
-      placeholderImages: [
-        createPlaceholderImage("무지개 터널을 달리는 이야기 기차", "#d8f5ec", "#ffe6d7"),
-        createPlaceholderImage("별사탕이 내리는 판타지 장면", "#ece5ff", "#fff6c7"),
-        createPlaceholderImage("구름 위 친구들과의 모험", "#d9ecff", "#fce4ff")
-      ]
-    };
-
-    const el = {
-      trainTrack: document.getElementById("trainTrack"),
-      timelineList: document.getElementById("timelineList"),
-      sentenceInput: document.getElementById("sentenceInput"),
-      addCarBtn: document.getElementById("addCarBtn"),
-      statusText: document.getElementById("statusText"),
-      visualMessage: document.getElementById("visualMessage"),
-      sceneImage: document.getElementById("sceneImage"),
-      visualHolder: document.getElementById("visualHolder")
-    };
-
-    function setStatus(msg) {
-      el.statusText.textContent = msg;
-    }
-
-    function formatNow(date = new Date()) {
-      return new Intl.DateTimeFormat("ko-KR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      }).format(date);
-    }
-
-    function renderTrain() {
-      if (state.story.length === 0) {
-        el.trainTrack.innerHTML = "<div class=\"empty\">아직 기차 칸이 없어요. 첫 문장을 입력해 볼까요?</div>";
-        return;
-      }
-
-      el.trainTrack.innerHTML = state.story
-        .map((item, idx) => `
-          <article class="car" aria-label="${idx + 1}번 기차 칸">
-            <span class="car-number">${idx + 1}칸</span>
-            <p class="car-text">${escapeHtml(item.text)}</p>
-          </article>
-        `)
-        .join("");
-    }
-
-    function renderTimeline() {
-      if (state.story.length === 0) {
-        el.timelineList.innerHTML = `<li class="empty">이야기를 시작하면 여기에 타임라인이 쌓여요.</li>`;
-        return;
-      }
-
-      el.timelineList.innerHTML = state.story
-        .map((item, idx) => `
-          <li class="timeline-item">
-            <div class="stamp">${idx + 1}칸<br>${item.time}</div>
-            <div>${escapeHtml(item.text)}</div>
-          </li>
-        `)
-        .join("");
-    }
-
-    function setVisualLoading(text = "AI가 그림을 그리는 중입니다...") {
-      el.visualMessage.textContent = text;
-      el.visualMessage.style.display = "inline-block";
-      el.sceneImage.style.display = "none";
-      el.sceneImage.removeAttribute("src");
-    }
-
-    function setVisualImage(url) {
-      // 로딩 중 표시 유지
-      el.visualMessage.textContent = "AI가 그림을 그리는 중입니다...";
-      el.visualMessage.style.display = "inline-block";
-      el.sceneImage.style.display = "none";
-
-      const img = el.sceneImage;
-      img.onload = () => {
-        img.style.display = "block";
-        el.visualMessage.style.display = "none";
-      };
-      img.onerror = () => {
-        // 이미지 로드 실패 시 플레이스홀더 사용
-        img.onload = null;
-        img.onerror = null;
-        img.src = pickPlaceholderImage();
-        img.style.display = "block";
-        el.visualMessage.style.display = "none";
-      };
-      img.src = url;
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function pickPlaceholderImage() {
-      const idx = Math.floor(Math.random() * state.placeholderImages.length);
-      return state.placeholderImages[idx];
-    }
-
-    function buildPollinationsUrl(sentence) {
-      const prefix = "cute fairy tale illustration for elementary school children, bright pastel colors, scene: ";
-      const encoded = encodeURIComponent(prefix + sentence);
-      return `https://image.pollinations.ai/prompt/${encoded}?width=512&height=512&nologo=true`;
-    }
-
-    async function generateSceneImage(sentence) {
-      // GitHub Pages (static) 환경: 서버 없이 Pollinations.ai 직접 호출
-      if (location.hostname.endsWith("github.io") || location.protocol === "file:") {
-        return { ok: true, imageUrl: buildPollinationsUrl(sentence) };
-      }
-
-      // Render / 로컬 서버 환경: Python 서버 경유
-      try {
-        const res = await fetch("/api/generate-image", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ sentence })
-        });
-
-        if (!res.ok) {
-          const text = await res.text();
-          let detail = text;
-          try {
-            const parsed = JSON.parse(text);
-            if (parsed?.error) detail = parsed.error;
-          } catch (_err) {
-            // Keep raw text when response body is not JSON.
-          }
-          // 서버가 없는 정적 호스팅 환경이면 직접 Pollinations URL 사용
-          if (res.status === 404 || res.status === 405) {
-            return { ok: true, imageUrl: buildPollinationsUrl(sentence) };
-          }
-          throw new Error(`이미지 생성 실패 (${res.status}): ${detail}`);
-        }
-
-        const data = await res.json();
-        if (data?.imageDataUrl) {
-          return { ok: true, imageUrl: data.imageDataUrl };
-        }
-        return { ok: false, imageUrl: pickPlaceholderImage() };
-      } catch (err) {
-        console.error(err);
-        setStatus(String(err.message || "이미지 생성 실패"));
-        return { ok: false, imageUrl: pickPlaceholderImage() };
-      }
-    }
-
-    async function addSentence() {
-      if (state.isGenerating) return;
-
-      const text = el.sentenceInput.value.trim();
-      if (!text) {
-        setStatus("문장을 입력해 주세요.");
-        el.sentenceInput.focus();
-        return;
-      }
-
-      state.story.push({ text, time: formatNow() });
-      renderTrain();
-      renderTimeline();
-      el.sentenceInput.value = "";
-      el.sentenceInput.focus();
-
-      state.isGenerating = true;
-      setStatus("장면 이미지를 생성 중...");
-      setVisualLoading();
-
-      const result = await generateSceneImage(text);
-      setVisualImage(result.imageUrl);
-
-      state.isGenerating = false;
-      if (result.ok) {
-        setStatus("기차 칸이 추가되었어요!");
-      }
-    }
-
-    el.addCarBtn.addEventListener("click", addSentence);
-    el.sentenceInput.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") addSentence();
-    });
-
-    renderTrain();
-    renderTimeline();
-    setVisualLoading("AI가 그림을 그리는 중입니다...");
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

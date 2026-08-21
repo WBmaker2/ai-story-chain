@@ -13,3 +13,7 @@ services:
         value: "512"
       - key: POLLINATIONS_HEIGHT
         value: "512"
+      - key: IMAGE_REQUEST_TIMEOUT_SECONDS
+        value: "60"
+      - key: MAX_IMAGE_BYTES
+        value: "4194304"
