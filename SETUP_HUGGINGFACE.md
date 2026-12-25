@@ -58,7 +58,7 @@ HUGGINGFACE_MODEL=runwayml/stable-diffusion-v1-5
 ### 3-1. 서버 시작
 
 ```bash
-cd /Users/kimhongnyeon/Dev/codex/ai-story-chain
+cd ~/Dev/codex/ai-story-chain
 python3 server.py
 ```
 
